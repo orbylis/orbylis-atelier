@@ -257,6 +257,8 @@ public class Atelier.MainWindow : Gtk.ApplicationWindow {
         // When the service or the model is missing
         placeholder = new Granite.Placeholder ("") { vexpand = true };
         placeholder_button = placeholder.append_button (new ThemedIcon ("preferences-system"), _("Open AI Settings"), "");
+        // It holds only a label here, so it needs a frame to look like a button
+        placeholder_button.has_frame = true;
         placeholder_button.clicked.connect (on_placeholder_button);
         // The download the service is making, in every state of it: the same card in every app that needs a model
         image_install_view = new Marble.InstallView (installer.image_watch) { visible = false, vexpand = true };
