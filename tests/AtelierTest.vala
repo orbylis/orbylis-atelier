@@ -170,6 +170,8 @@ void set_up_window (void* fixture) {
     set_up (fixture);
     window = new MainWindow (app);
     window.present ();
+    // A flat window, which themes can turn to glass
+    assert_true (window.has_css_class ("glass"));
 }
 
 void remove_tree (string path) {

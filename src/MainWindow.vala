@@ -98,7 +98,6 @@ public class Atelier.MainWindow : Gtk.ApplicationWindow {
     private void build () {
         var header = new Gtk.HeaderBar ();
         header.add_css_class (Granite.STYLE_CLASS_FLAT);
-        set_titlebar (header);
 
         prompt = new Gtk.TextView () {
             wrap_mode = WORD_CHAR,
@@ -274,7 +273,13 @@ public class Atelier.MainWindow : Gtk.ApplicationWindow {
         toast = new Granite.Toast ("");
         var overlay = new Gtk.Overlay () { child = stack };
         overlay.add_overlay (toast);
-        child = overlay;
+        // A flat window, which Stained Glass turns to glass: the header bar is part of the page
+        titlebar = new Gtk.Grid () { visible = false };
+        var page = new Marble.FlatPage ();
+        page.append (header);
+        overlay.vexpand = true;
+        page.append (overlay);
+        child = page;
 
         var generate_action = new SimpleAction ("generate", null);
         generate_action.activate.connect (generate);
