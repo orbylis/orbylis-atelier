@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 public errordomain ApiError {
@@ -16,8 +16,8 @@ public class Atelier.ModelsApi : Object {
     private Soup.Session session;
 
     public ModelsApi () {
-        var path = Environment.get_variable ("OCULUS_MODELS_SOCKET")
-            ?? Path.build_filename (Environment.get_user_runtime_dir (), "oculus-models", "api.sock");
+        var path = Environment.get_variable ("ORBYLIS_MODELS_SOCKET")
+            ?? Path.build_filename (Environment.get_user_runtime_dir (), "orbylis-models", "api.sock");
         // Pictures take a long time, the first one longer while the model loads
         session = (Soup.Session) Object.new (typeof (Soup.Session),
             "remote-connectable", new UnixSocketAddress (path),
@@ -61,7 +61,7 @@ public class Atelier.ModelsApi : Object {
         var gen = new Json.Generator ();
         gen.root = b.get_root ();
 
-        var msg = new Soup.Message ("POST", "http://localhost/oculus/v1/" + route);
+        var msg = new Soup.Message ("POST", "http://localhost/orbylis/v1/" + route);
         msg.set_request_body_from_bytes ("application/json", new Bytes (gen.to_data (null).data));
         Bytes reply;
         try {

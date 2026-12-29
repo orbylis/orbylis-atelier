@@ -1,10 +1,10 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 public class Atelier.Application : Gtk.Application {
-    public const string ID = "com.oculusdesktop.Atelier";
+    public const string ID = "org.orbylis.Atelier";
 
     private MainWindow? window = null;
 

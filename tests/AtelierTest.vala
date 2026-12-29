@@ -1,9 +1,9 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
-// The app against a stand-in model service: HTTP on a private socket and com.oculusdesktop.Models1 on the test's own
+// The app against a stand-in model service: HTTP on a private socket and org.orbylis.Models1 on the test's own
 // session bus. Pictures and everything else go into a temporary directory.
 
 using Atelier;
@@ -28,7 +28,7 @@ string socket;
 string case_dir;
 MainWindow window;
 
-[DBus (name = "com.oculusdesktop.Models1")]
+[DBus (name = "org.orbylis.Models1")]
 public class FakeModels : Object {
     public string get_catalog () throws Error {
         return "{\"models\":[{\"id\":\"flux2-klein-4b\",\"download_bytes\":4000000000}," +
@@ -57,9 +57,9 @@ void reply (Soup.ServerMessage msg, uint status, string body) {
 }
 
 void handle (Soup.Server server, Soup.ServerMessage msg, string path, HashTable<string, string>? query) {
-    if (path == "/oculus/v1/status") {
+    if (path == "/orbylis/v1/status") {
         reply (msg, 200, "{\"enabled\":%s}".printf (ai_enabled.to_string ()));
-    } else if (path == "/oculus/v1/installs") {
+    } else if (path == "/orbylis/v1/installs") {
         reply (msg, 200, install_state == "" ? "{\"installs\":[]}" :
             "{\"installs\":[{\"id\":\"flux2-klein-4b\",\"state\":\"%s\",\"done\":1000000,\"total\":4000000}]}".printf (install_state));
     } else if (path == "/v1/models") {
@@ -162,7 +162,7 @@ void set_up (void* fixture) {
         error (e.message);
     }
     Environment.set_variable ("ATELIER_DIR", Path.build_filename (case_dir, "pictures"), true);
-    Environment.set_variable ("OCULUS_MODELS_SOCKET", socket, true);
+    Environment.set_variable ("ORBYLIS_MODELS_SOCKET", socket, true);
 }
 
 // The same, with the window open
@@ -223,7 +223,7 @@ async void check_requests () {
     var api = new ModelsApi ();
     try {
         yield api.generate ("a fox", 512, 768, 7, null, new Bytes ("start".data), 3.0);
-        assert_cmpstr (last_route, CompareOperator.EQ, "/oculus/v1/images/generate");
+        assert_cmpstr (last_route, CompareOperator.EQ, "/orbylis/v1/images/generate");
         assert_cmpint ((int) last_request.get_int_member ("height"), CompareOperator.EQ, 768);
         assert_cmpint ((int) last_request.get_int_member ("seed"), CompareOperator.EQ, 7);
         assert_cmpstr (last_request.get_string_member ("init_image"), CompareOperator.EQ, Base64.encode ("start".data));
@@ -254,7 +254,7 @@ async void check_requests () {
         }
     }
 
-    Environment.set_variable ("OCULUS_MODELS_SOCKET", socket + ".nobody", true);
+    Environment.set_variable ("ORBYLIS_MODELS_SOCKET", socket + ".nobody", true);
     try {
         yield new ModelsApi ().generate ("a fox", 512, 512, -1, null);
         assert_not_reached ();
@@ -263,7 +263,7 @@ async void check_requests () {
     } catch (Error e) {
         error (e.message);
     }
-    Environment.set_variable ("OCULUS_MODELS_SOCKET", socket, true);
+    Environment.set_variable ("ORBYLIS_MODELS_SOCKET", socket, true);
 
     assert_true (yield AiCheck.is_on ());
     ai_enabled = false;
@@ -340,7 +340,7 @@ void test_making () {
     ((Gtk.DropDown) find (window, typeof (Gtk.DropDown))[1]).selected = 1;
     button (window, "Make Video").clicked ();
     spin_until (() => make.sensitive);
-    assert_cmpstr (last_route, CompareOperator.EQ, "/oculus/v1/videos/generate");
+    assert_cmpstr (last_route, CompareOperator.EQ, "/orbylis/v1/videos/generate");
     assert_cmpint ((int) last_request.get_int_member ("width"), CompareOperator.EQ, 640);
     assert_cmpint ((int) last_request.get_int_member ("video_frames"), CompareOperator.EQ, 65);
     assert_cmpuint (count_files (".webm"), CompareOperator.EQ, 1);
@@ -400,7 +400,7 @@ void test_already_installing () {
 
 // The window asks where the service is when it is made, so this one is made here
 void test_no_service () {
-    Environment.set_variable ("OCULUS_MODELS_SOCKET", socket + ".nobody", true);
+    Environment.set_variable ("ORBYLIS_MODELS_SOCKET", socket + ".nobody", true);
     window = new MainWindow (app);
     window.present ();
     type_prompt (window, "a boat");
@@ -439,7 +439,7 @@ int main (string[] args) {
     Environment.set_variable ("HOME", root_dir, true);
     Environment.set_variable ("XDG_DATA_HOME", Path.build_filename (root_dir, "share"), true);
     socket = Path.build_filename (root_dir, "api.sock");
-    Environment.set_variable ("OCULUS_MODELS_SOCKET", socket, true);
+    Environment.set_variable ("ORBYLIS_MODELS_SOCKET", socket, true);
     if (Environment.find_program_in_path ("dbus-daemon") == null) {
         return 77;
     }
@@ -472,9 +472,9 @@ int main (string[] args) {
     try {
         server.listen (new UnixSocketAddress (socket), 0);
         var bus = Bus.get_sync (BusType.SESSION);
-        bus.register_object ("/com/oculusdesktop/Models1", fake);
-        Bus.own_name_on_connection (bus, "com.oculusdesktop.Models1", BusNameOwnerFlags.NONE, () => owned_name = true);
-        app = new Gtk.Application ("com.oculusdesktop.AtelierTest", ApplicationFlags.NON_UNIQUE);
+        bus.register_object ("/org/orbylis/Models1", fake);
+        Bus.own_name_on_connection (bus, "org.orbylis.Models1", BusNameOwnerFlags.NONE, () => owned_name = true);
+        app = new Gtk.Application ("org.orbylis.AtelierTest", ApplicationFlags.NON_UNIQUE);
         app.register ();
     } catch (Error e) {
         error (e.message);

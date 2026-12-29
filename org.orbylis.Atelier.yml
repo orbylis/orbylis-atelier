@@ -1,8 +1,8 @@
-app-id: com.oculusdesktop.Atelier
-runtime: com.oculusdesktop.Platform
+app-id: org.orbylis.Atelier
+runtime: org.orbylis.Platform
 runtime-version: '27.0'
-sdk: com.oculusdesktop.Sdk
-command: com.oculusdesktop.Atelier
+sdk: org.orbylis.Sdk
+command: org.orbylis.Atelier
 
 finish-args:
   - --share=ipc
@@ -11,9 +11,9 @@ finish-args:
   - --device=dri
   # The pictures are made by the desktop's model service, over a socket in this directory. No network, and no GPU
   # access of its own: the service decides where the model runs.
-  - --filesystem=xdg-run/oculus-models
+  - --filesystem=xdg-run/orbylis-models
   # Installing the image model: the service downloads it, Atelier only asks
-  - --talk-name=com.oculusdesktop.Models1
+  - --talk-name=org.orbylis.Models1
   # Saved pictures
   - --filesystem=xdg-pictures/Atelier:create
 

@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 // Gets the image (or video) model through the model service, the same install AI Settings makes. The service downloads it
@@ -46,7 +46,7 @@ public class Atelier.Installer : Object {
 
     private async int64 catalog_bytes (string id) throws Error {
         var bus = yield Bus.get (BusType.SESSION);
-        var reply = yield bus.call ("com.oculusdesktop.Models1", "/com/oculusdesktop/Models1", "com.oculusdesktop.Models1",
+        var reply = yield bus.call ("org.orbylis.Models1", "/org/orbylis/Models1", "org.orbylis.Models1",
                                     "GetCatalog", null, new VariantType ("(s)"), DBusCallFlags.NO_AUTO_START, 5000);
         string text;
         reply.get ("(s)", out text);
